@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["./biome/base.json"],
+  "files": { "includes": ["!e2e/consumer/fixture", "!e2e/sample-project", "!artifacts"] },
+  "overrides": [{ "includes": ["scripts/**"], "linter": { "rules": { "suspicious": { "noConsole": "off" } } } }]
+}
