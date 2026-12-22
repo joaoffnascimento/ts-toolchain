@@ -1,0 +1,31 @@
+# .gitignore has no "extends": copy this file as .gitignore and add project lines at the end.
+# Keep vendor/ tracked: it holds the ts-toolchain tarball the lockfile points at.
+
+# Dependencies and builds
+node_modules/
+dist/
+
+# Test and quality outputs (Biome also skips them, through vcs.useIgnoreFile)
+coverage/
+playwright-report/
+test-results/
+reports/
+.stryker-tmp/
+# written by Vitest 5 when it runs under an agent
+.vitest/
+
+# Vitest browser mode only
+__screenshots__/
+.vitest-attachments/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Media is downloaded or generated, never committed without a licence entry in ASSETS.md
+media/
+
+# Noise
+*.log
+.DS_Store
