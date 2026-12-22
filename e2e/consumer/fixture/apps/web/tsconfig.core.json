@@ -1,0 +1,5 @@
+{
+  "extends": "@joaoffnascimento/ts-toolchain/tsconfig/core.json",
+  "include": ["src/core"],
+  "exclude": ["src/core/**/*.test.ts"]
+}

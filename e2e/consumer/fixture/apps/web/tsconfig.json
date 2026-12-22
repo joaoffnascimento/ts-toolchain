@@ -1,0 +1,4 @@
+{
+  "extends": "@joaoffnascimento/ts-toolchain/tsconfig/browser.json",
+  "include": ["src", "e2e"]
+}

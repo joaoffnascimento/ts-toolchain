@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["@joaoffnascimento/ts-toolchain/biome"],
+  "files": { "includes": ["!vendor", "!guide-project"] },
+  "overrides": [{ "includes": ["apps/cli/**"], "linter": { "rules": { "suspicious": { "noConsole": "off" } } } }]
+}
