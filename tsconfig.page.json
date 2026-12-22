@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig/browser.json",
+  "compilerOptions": {
+    "types": [],
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/tech-guide/page"]
+}
