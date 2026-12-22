@@ -1,0 +1,12 @@
+{
+  "name": "@trailnotes/server",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-node": "^0.205.0",
+    "@trailnotes/shared": "workspace:*",
+    "fastify": "^5.6.0",
+    "pino": "^10.0.0",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@trailnotes/web",
+  "dependencies": {
+    "@trailnotes/shared": "workspace:*"
+  }
+}

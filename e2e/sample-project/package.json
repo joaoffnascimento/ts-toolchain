@@ -1,0 +1,10 @@
+{
+  "name": "trailnotes",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,631 @@
+{
+  "project": {
+    "name": "Trailnotes",
+    "accent": "#0f766e",
+    "promise": {
+      "en": "Photo notes a hiking group shares, even where the signal is weak.",
+      "pt": "Notas com fotos que um grupo de caminhada compartilha, mesmo com sinal fraco."
+    }
+  },
+  "pains": [
+    {
+      "id": "large-photos",
+      "title": {
+        "en": "A large photo on a weak signal must not be lost",
+        "pt": "Uma foto grande com sinal fraco não pode se perder"
+      },
+      "description": {
+        "en": "On a trail the connection drops often. Starting over each time means the photo never arrives.",
+        "pt": "Na trilha a conexão cai com frequência. Recomeçar a cada queda significa que a foto nunca chega."
+      },
+      "solvedBy": [
+        "s3",
+        "node"
+      ],
+      "proof": {
+        "en": "An integration test interrupts an upload and finishes it from the last stored part.",
+        "pt": "Um teste de integração interrompe um envio e o conclui a partir da última parte guardada."
+      },
+      "evidence": [
+        "apps/server/src/__tests__/integration/adapters/out/s3/photo-storage.adapter.int.test.ts"
+      ]
+    },
+    {
+      "id": "offline-notes",
+      "title": {
+        "en": "A note written without signal must arrive later",
+        "pt": "Uma nota escrita sem sinal precisa chegar depois"
+      },
+      "description": {
+        "en": "People write where there is no network. The note has to wait on the device and send itself.",
+        "pt": "As pessoas escrevem onde não há rede. A nota precisa esperar no aparelho e se enviar sozinha."
+      },
+      "solvedBy": [
+        "indexeddb",
+        "vite",
+        "playwright"
+      ],
+      "proof": {
+        "en": "A browser journey goes offline, writes a note, reconnects and sees it published.",
+        "pt": "Uma jornada no navegador fica offline, escreve uma nota, reconecta e a vê publicada."
+      },
+      "evidence": [
+        "apps/web/e2e/publish-offline.e2e.ts"
+      ]
+    },
+    {
+      "id": "live-trail",
+      "title": {
+        "en": "The group must see new notes without reloading",
+        "pt": "O grupo precisa ver notas novas sem recarregar"
+      },
+      "description": {
+        "en": "A warning about a blocked path is only useful if it shows up right away.",
+        "pt": "Um aviso sobre um caminho bloqueado só ajuda se aparecer na hora."
+      },
+      "solvedBy": [
+        "ws"
+      ],
+      "proof": {
+        "en": "A component test connects two clients and checks that both receive the note.",
+        "pt": "Um teste de componente conecta dois clientes e confere que ambos recebem a nota."
+      },
+      "evidence": [
+        "apps/server/src/__tests__/component/live-trail.component.test.ts"
+      ]
+    },
+    {
+      "id": "bad-input",
+      "title": {
+        "en": "A broken request must not reach the rules",
+        "pt": "Uma requisição quebrada não pode chegar às regras"
+      },
+      "description": {
+        "en": "Old tabs and curious people send unexpected data. The answer has to be clear and safe.",
+        "pt": "Abas antigas e pessoas curiosas mandam dados inesperados. A resposta precisa ser clara e segura."
+      },
+      "solvedBy": [
+        "zod",
+        "fastify",
+        "hexagonal-architecture"
+      ],
+      "proof": {
+        "en": "Component tests send invalid bodies and expect a stable error code.",
+        "pt": "Testes de componente enviam corpos inválidos e esperam um código de erro estável."
+      },
+      "evidence": [
+        "apps/server/src/__tests__/component/live-trail.component.test.ts",
+        "packages/shared/src/note.schema.ts"
+      ]
+    },
+    {
+      "id": "silent-failures",
+      "title": {
+        "en": "A failure in production must be explainable",
+        "pt": "Uma falha em produção precisa ter explicação"
+      },
+      "description": {
+        "en": "Someone says a photo did not arrive. The operator needs to find that upload and see where it stopped.",
+        "pt": "Alguém diz que a foto não chegou. Quem opera precisa achar aquele envio e ver onde parou."
+      },
+      "solvedBy": [
+        "opentelemetry"
+      ],
+      "proof": {
+        "en": "A unit test checks that each use case records a span, including when it fails.",
+        "pt": "Um teste de unidade confere que cada caso de uso registra um rastro, inclusive quando falha."
+      },
+      "evidence": [
+        "apps/server/src/configurations/telemetry.ts"
+      ]
+    }
+  ],
+  "technologies": [
+    {
+      "id": "node",
+      "name": "Node.js",
+      "version": "26",
+      "versionSource": ".nvmrc",
+      "category": "runtime",
+      "layer": "infrastructure",
+      "role": {
+        "en": "Runs the server and streams each photo straight to storage.",
+        "pt": "Roda o servidor e envia cada foto direto para o armazenamento."
+      },
+      "pain": {
+        "en": "A large photo would sit whole in memory and a few uploads could stop the process.",
+        "pt": "Uma foto grande ficaria inteira na memória e poucos envios poderiam derrubar o processo."
+      },
+      "why": {
+        "en": "Streams with backpressure are built in, and it runs TypeScript without a build step.",
+        "pt": "Streams com controle de fluxo já vêm prontos, e ele roda TypeScript sem etapa de build."
+      },
+      "tradeoff": {
+        "en": "CPU-heavy work, such as resizing, has to move to a worker thread.",
+        "pt": "Trabalho pesado de CPU, como redimensionar, precisa ir para uma worker thread."
+      },
+      "alternatives": [
+        {
+          "name": "Bun",
+          "reason": {
+            "en": "Younger ecosystem for the telemetry libraries used here.",
+            "pt": "Ecossistema mais novo para as bibliotecas de telemetria usadas aqui."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/main.ts"
+      ],
+      "adrs": [
+        "0002"
+      ]
+    },
+    {
+      "id": "indexeddb",
+      "name": "IndexedDB",
+      "platform": "browser",
+      "category": "storage",
+      "layer": "adapters-out",
+      "role": {
+        "en": "Keeps notes and photos on the device until they can be sent.",
+        "pt": "Guarda notas e fotos no aparelho até poderem ser enviadas."
+      },
+      "pain": {
+        "en": "A note written without signal would vanish when the page closes.",
+        "pt": "Uma nota escrita sem sinal sumiria ao fechar a página."
+      },
+      "why": {
+        "en": "It stores large files and survives a restart of the browser.",
+        "pt": "Guarda arquivos grandes e sobrevive ao reinício do navegador."
+      },
+      "tradeoff": {
+        "en": "Its event-based interface needs a small wrapper.",
+        "pt": "A interface baseada em eventos exige um pequeno envoltório."
+      },
+      "alternatives": [
+        {
+          "name": "localStorage",
+          "reason": {
+            "en": "Holds only small strings.",
+            "pt": "Guarda apenas textos pequenos."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/web/src/adapters/out/note-queue.adapter.ts"
+      ],
+      "adrs": []
+    },
+    {
+      "id": "hexagonal-architecture",
+      "name": {
+        "en": "Hexagonal architecture",
+        "pt": "Arquitetura hexagonal"
+      },
+      "practice": true,
+      "category": "architecture",
+      "layer": "application",
+      "role": {
+        "en": "Keeps the rules apart from HTTP, sockets and storage.",
+        "pt": "Mantém as regras separadas de HTTP, sockets e armazenamento."
+      },
+      "pain": {
+        "en": "Changing where photos are stored would mean changing the rules too.",
+        "pt": "Trocar onde as fotos são guardadas obrigaria a mudar as regras também."
+      },
+      "why": {
+        "en": "Use cases talk to interfaces, so tests run with in-memory versions.",
+        "pt": "Os casos de uso falam com interfaces, então os testes rodam com versões em memória."
+      },
+      "tradeoff": {
+        "en": "More files and more indirection for a small project.",
+        "pt": "Mais arquivos e mais indireção para um projeto pequeno."
+      },
+      "alternatives": [
+        {
+          "name": {
+            "en": "Layers by framework",
+            "pt": "Camadas por framework"
+          },
+          "reason": {
+            "en": "The rules would depend on the web framework.",
+            "pt": "As regras dependeriam do framework web."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/adapters/out/s3/photo-storage.adapter.ts"
+      ],
+      "adrs": [
+        "0001"
+      ]
+    },
+    {
+      "id": "fastify",
+      "name": "Fastify",
+      "packages": [
+        "fastify"
+      ],
+      "category": "server",
+      "layer": "adapters-in",
+      "role": {
+        "en": "Receives the HTTP requests and calls one use case for each.",
+        "pt": "Recebe as requisições HTTP e chama um caso de uso para cada uma."
+      },
+      "pain": {
+        "en": "Routing, limits and error replies would be rewritten by hand.",
+        "pt": "Rotas, limites e respostas de erro seriam reescritos à mão."
+      },
+      "why": {
+        "en": "Schema hooks and request limits fit the validation the project already has.",
+        "pt": "Os ganchos de schema e os limites de requisição combinam com a validação que o projeto já tem."
+      },
+      "tradeoff": {
+        "en": "Plugins add an encapsulation model that takes time to learn.",
+        "pt": "Os plugins trazem um modelo de encapsulamento que leva tempo para aprender."
+      },
+      "alternatives": [
+        {
+          "name": "Express",
+          "reason": {
+            "en": "No built-in schema support and slower to add limits.",
+            "pt": "Sem suporte nativo a schema e mais trabalhoso para impor limites."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/adapters/in/http/notes.controller.ts"
+      ],
+      "adrs": [
+        "0014"
+      ]
+    },
+    {
+      "id": "ws",
+      "name": "ws",
+      "packages": [
+        "ws"
+      ],
+      "category": "realtime",
+      "layer": "adapters-in",
+      "role": {
+        "en": "Pushes each new note to everyone looking at the same trail.",
+        "pt": "Envia cada nota nova a todos que olham a mesma trilha."
+      },
+      "pain": {
+        "en": "People would reload the page to find out whether anything changed.",
+        "pt": "As pessoas recarregariam a página para saber se algo mudou."
+      },
+      "why": {
+        "en": "A small, standard WebSocket server with nothing hidden.",
+        "pt": "Um servidor WebSocket pequeno e padrão, sem nada escondido."
+      },
+      "tradeoff": {
+        "en": "Rooms, heartbeats and reconnection are written by the project.",
+        "pt": "Salas, sinais de vida e reconexão são escritos pelo projeto."
+      },
+      "alternatives": [
+        {
+          "name": "Socket.IO",
+          "reason": {
+            "en": "Its own protocol ties the browser to one client library.",
+            "pt": "O protocolo próprio prende o navegador a uma biblioteca cliente."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/adapters/in/ws/trail.gateway.ts"
+      ],
+      "adrs": []
+    },
+    {
+      "id": "zod",
+      "name": "Zod",
+      "packages": [
+        "zod"
+      ],
+      "category": "validation",
+      "layer": "adapters-in",
+      "role": {
+        "en": "Checks every message before it reaches a use case.",
+        "pt": "Confere cada mensagem antes de ela chegar a um caso de uso."
+      },
+      "pain": {
+        "en": "A malformed body would fail deep inside the rules, with a confusing error.",
+        "pt": "Um corpo malformado falharia no meio das regras, com um erro confuso."
+      },
+      "why": {
+        "en": "One schema gives both the runtime check and the TypeScript type.",
+        "pt": "Um único schema gera a checagem em execução e o tipo TypeScript."
+      },
+      "tradeoff": {
+        "en": "The schemas add weight to the browser bundle.",
+        "pt": "Os schemas acrescentam peso ao pacote do navegador."
+      },
+      "alternatives": [
+        {
+          "name": "Ajv",
+          "reason": {
+            "en": "Faster, but the types have to be declared twice.",
+            "pt": "Mais rápido, mas os tipos precisam ser declarados duas vezes."
+          }
+        }
+      ],
+      "evidence": [
+        "packages/shared/src/note.schema.ts"
+      ],
+      "adrs": [
+        "0005"
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "S3-compatible storage",
+      "packages": [
+        "@aws-sdk/client-s3"
+      ],
+      "category": "storage",
+      "layer": "adapters-out",
+      "role": {
+        "en": "Keeps the photos, uploaded in parts.",
+        "pt": "Guarda as fotos, enviadas em partes."
+      },
+      "pain": {
+        "en": "A dropped connection would restart the whole upload.",
+        "pt": "Uma conexão caída recomeçaria o envio do zero."
+      },
+      "why": {
+        "en": "Multipart upload resumes from the last part, and runs locally in a container.",
+        "pt": "O envio em partes retoma da última parte, e roda localmente em um contêiner."
+      },
+      "tradeoff": {
+        "en": "Abandoned parts take space until a cleanup job removes them.",
+        "pt": "Partes abandonadas ocupam espaço até uma limpeza removê-las."
+      },
+      "alternatives": [
+        {
+          "name": "Local disk",
+          "reason": {
+            "en": "Ties the files to one machine.",
+            "pt": "Prende os arquivos a uma máquina."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/adapters/out/s3/photo-storage.adapter.ts"
+      ],
+      "adrs": [
+        "0101"
+      ]
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "packages": [
+        "vite"
+      ],
+      "category": "frontend",
+      "layer": "web",
+      "role": {
+        "en": "Builds and serves the browser application.",
+        "pt": "Compila e serve a aplicação no navegador."
+      },
+      "pain": {
+        "en": "Modules and workers would need a hand-written build.",
+        "pt": "Módulos e workers exigiriam um build escrito à mão."
+      },
+      "why": {
+        "en": "Fast feedback in development with almost no configuration.",
+        "pt": "Retorno rápido no desenvolvimento, quase sem configuração."
+      },
+      "tradeoff": {
+        "en": "Development and production use different bundling paths.",
+        "pt": "Desenvolvimento e produção usam caminhos de empacotamento diferentes."
+      },
+      "alternatives": [
+        {
+          "name": "webpack",
+          "reason": {
+            "en": "Much more configuration for the same result.",
+            "pt": "Muito mais configuração para o mesmo resultado."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/web/src/main.ts"
+      ],
+      "adrs": [
+        "0010"
+      ]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "packages": [
+        "@playwright/test"
+      ],
+      "category": "testing",
+      "layer": "tooling",
+      "role": {
+        "en": "Walks the journeys in a real browser, including losing the connection.",
+        "pt": "Percorre as jornadas em um navegador real, inclusive perdendo a conexão."
+      },
+      "pain": {
+        "en": "The offline queue could break without any test noticing.",
+        "pt": "A fila offline poderia quebrar sem nenhum teste perceber."
+      },
+      "why": {
+        "en": "Can cut the network and open two people side by side.",
+        "pt": "Consegue cortar a rede e abrir duas pessoas lado a lado."
+      },
+      "tradeoff": {
+        "en": "These are the slowest tests and need browser binaries in CI.",
+        "pt": "São os testes mais lentos e exigem navegadores instalados na CI."
+      },
+      "alternatives": [
+        {
+          "name": "Cypress",
+          "reason": {
+            "en": "Two browser sessions in one test are awkward.",
+            "pt": "Duas sessões de navegador no mesmo teste são desajeitadas."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/web/e2e/publish-offline.e2e.ts"
+      ],
+      "adrs": []
+    },
+    {
+      "id": "opentelemetry",
+      "name": "OpenTelemetry",
+      "packages": [
+        "@opentelemetry/sdk-node",
+        "@opentelemetry/api"
+      ],
+      "category": "observability",
+      "layer": "configurations",
+      "role": {
+        "en": "Records traces and metrics around the use cases.",
+        "pt": "Registra rastros e métricas em volta dos casos de uso."
+      },
+      "pain": {
+        "en": "A failed upload would be a line in a log with no story around it.",
+        "pt": "Um envio com falha seria uma linha de log sem história ao redor."
+      },
+      "why": {
+        "en": "A vendor-neutral standard, added by decorators so the rules stay clean.",
+        "pt": "Um padrão neutro, adicionado por decoradores para as regras ficarem limpas."
+      },
+      "tradeoff": {
+        "en": "Several packages to keep on compatible versions.",
+        "pt": "Vários pacotes para manter em versões compatíveis."
+      },
+      "alternatives": [
+        {
+          "name": "Logs only",
+          "reason": {
+            "en": "Cannot show where the time of one request went.",
+            "pt": "Não mostram onde foi o tempo de uma requisição."
+          }
+        }
+      ],
+      "evidence": [
+        "apps/server/src/configurations/telemetry.ts"
+      ],
+      "adrs": [
+        "0009"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "publish-note",
+      "title": {
+        "en": "Publishing a note",
+        "pt": "Publicar uma nota"
+      },
+      "steps": [
+        {
+          "layer": "web",
+          "text": {
+            "en": "The person writes a note and picks a photo.",
+            "pt": "A pessoa escreve a nota e escolhe uma foto."
+          },
+          "technologies": [
+            "vite"
+          ]
+        },
+        {
+          "layer": "adapters-in",
+          "text": {
+            "en": "The request is checked before anything else happens.",
+            "pt": "A requisição é conferida antes de qualquer coisa."
+          },
+          "technologies": [
+            "fastify",
+            "zod"
+          ]
+        },
+        {
+          "layer": "application",
+          "text": {
+            "en": "The use case asks the domain whether the note is allowed.",
+            "pt": "O caso de uso pergunta ao domínio se a nota é permitida."
+          },
+          "technologies": []
+        },
+        {
+          "layer": "adapters-out",
+          "text": {
+            "en": "The photo is stored in parts.",
+            "pt": "A foto é guardada em partes."
+          },
+          "technologies": [
+            "s3",
+            "node"
+          ]
+        },
+        {
+          "layer": "adapters-in",
+          "text": {
+            "en": "Everyone on the same trail receives the note.",
+            "pt": "Todos na mesma trilha recebem a nota."
+          },
+          "technologies": [
+            "ws"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back-online",
+      "title": {
+        "en": "Coming back online",
+        "pt": "Voltar a ter sinal"
+      },
+      "steps": [
+        {
+          "layer": "web",
+          "text": {
+            "en": "The browser notices the network and reads the waiting queue.",
+            "pt": "O navegador percebe a rede e lê a fila de espera."
+          },
+          "technologies": [
+            "indexeddb",
+            "vite"
+          ]
+        },
+        {
+          "layer": "adapters-out",
+          "text": {
+            "en": "Each upload resumes from the last part the storage has.",
+            "pt": "Cada envio retoma da última parte que o armazenamento tem."
+          },
+          "technologies": [
+            "s3"
+          ]
+        },
+        {
+          "layer": "configurations",
+          "text": {
+            "en": "The retry appears in the trace of the original upload.",
+            "pt": "A nova tentativa aparece no rastro do envio original."
+          },
+          "technologies": [
+            "opentelemetry"
+          ]
+        }
+      ]
+    }
+  ],
+  "uncovered": [
+    {
+      "package": "pino",
+      "reason": {
+        "en": "Logging library; nothing to decide beyond structured output.",
+        "pt": "Biblioteca de log; nada a decidir além da saída estruturada."
+      }
+    }
+  ]
+}
