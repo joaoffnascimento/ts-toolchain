@@ -1,0 +1,136 @@
+{
+  "name": "@joaoffnascimento/ts-toolchain",
+  "version": "2.1.0",
+  "description": "Shared tooling configuration, test layout check and technology guide generator.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "files": [
+    "biome",
+    "tsconfig",
+    "dist",
+    "CHANGELOG.md",
+    "README.pt-BR.md"
+  ],
+  "exports": {
+    "./biome": "./biome/base.json",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/node.json": "./tsconfig/node.json",
+    "./tsconfig/browser.json": "./tsconfig/browser.json",
+    "./tsconfig/core.json": "./tsconfig/core.json",
+    "./vitest": {
+      "types": "./dist/vitest/index.d.ts",
+      "default": "./dist/vitest/index.js"
+    },
+    "./stryker": {
+      "types": "./dist/stryker/index.d.ts",
+      "default": "./dist/stryker/index.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright/index.d.ts",
+      "default": "./dist/playwright/index.js"
+    },
+    "./commitlint": {
+      "types": "./dist/commitlint/index.d.ts",
+      "default": "./dist/commitlint/index.js"
+    },
+    "./release": {
+      "types": "./dist/release/index.d.ts",
+      "default": "./dist/release/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.page.json --noEmit",
+    "test:unit": "vitest run",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test:layout && pnpm test:unit",
+    "build": "node scripts/clean-dist.ts && tsc -p tsconfig.build.json && tsc -p tsconfig.page.json && node scripts/copy-page-style.ts",
+    "pack:tarball": "pnpm build && pnpm pack --pack-destination artifacts",
+    "test:consumer": "node scripts/test-consumer.ts",
+    "sample:guide": "pnpm build && node scripts/tech-guide-sample.ts",
+    "prepublishOnly": "pnpm verify && pnpm build",
+    "test:layout": "node src/cli/main.ts test-layout"
+  },
+  "dependencies": {
+    "@commitlint/config-conventional": "^21.3.0",
+    "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/commit-analyzer": "^14.0.0",
+    "@semantic-release/git": "^12.0.0",
+    "@semantic-release/github": "^13.0.0",
+    "@semantic-release/release-notes-generator": "^15.0.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@commitlint/cli": "^21.3.0",
+    "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "semantic-release": "^26.0.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@biomejs/biome": {
+      "optional": true
+    },
+    "@commitlint/cli": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    },
+    "@stryker-mutator/core": {
+      "optional": true
+    },
+    "@stryker-mutator/vitest-runner": {
+      "optional": true
+    },
+    "@types/node": {
+      "optional": true
+    },
+    "@vitest/coverage-v8": {
+      "optional": true
+    },
+    "semantic-release": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@commitlint/cli": "21.3.0",
+    "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "semantic-release": "26.0.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "yaml": "^2.8.0"
+  },
+  "bin": {
+    "ts-toolchain": "./dist/cli/main.js"
+  }
+}

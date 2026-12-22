@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig/node.json",
+  "include": ["src", "scripts", "e2e/consumer/*.ts", "*.config.ts"],
+  "exclude": ["src/tech-guide/page"]
+}
