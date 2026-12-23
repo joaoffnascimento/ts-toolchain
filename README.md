@@ -209,11 +209,11 @@ jobs:
 ## Consume the tarball (today)
 
 1. Here: `pnpm pack:tarball`.
-2. Copy `artifacts/joaoffnascimento-ts-toolchain-2.1.0.tgz` to `vendor/` in the project and commit it.
+2. Copy `artifacts/joaoffnascimento-ts-toolchain-2.1.1.tgz` to `vendor/` in the project and commit it.
 3. In the project's root `package.json`:
 
 ```json
-{ "devDependencies": { "@joaoffnascimento/ts-toolchain": "file:vendor/joaoffnascimento-ts-toolchain-2.1.0.tgz" } }
+{ "devDependencies": { "@joaoffnascimento/ts-toolchain": "file:vendor/joaoffnascimento-ts-toolchain-2.1.1.tgz" } }
 ```
 
 4. Run `pnpm install`.
@@ -223,7 +223,7 @@ jobs:
 
 ## Consume from the registry (later)
 
-After the package is published: set the dependency to `^2.1.0`, delete `vendor/` and the `COPY vendor` lines, run `pnpm install`.
+After the package is published: set the dependency to `^2.1.1`, delete `vendor/` and the `COPY vendor` lines, run `pnpm install`.
 
 ## Release a new version and update consumers
 
