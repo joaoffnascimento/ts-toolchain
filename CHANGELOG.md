@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- Fixed: the technology guide shows the version packed inside a tarball dependency (`file:….tgz`) instead of the file path. Run `pnpm docs:guide` once after upgrading; only those cards change.
+
 ## 2.1.0
 
 - `technologies[].name` and `alternatives[].name` in the technology guide also accept `{ "en", "pt" }`; the search matches either language. Data with plain names stays valid and renders the same, but the script embedded in the page changed: run `pnpm docs:guide` once after upgrading.
