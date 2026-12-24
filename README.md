@@ -2,7 +2,7 @@
 
 Shared tooling configuration for TypeScript projects on Node.js 26: Biome, TypeScript, Vitest, Stryker, Playwright, commitlint and semantic-release. Configuration only: no runtime code.
 
-Why it exists and what it changes in the earlier decisions: [ADR-0017](docs/adr/0017-share-tooling-configuration-through-a-versioned-package.md).
+Why it exists and what it changes in the earlier decisions: [ADR-0017](https://github.com/joaoffnascimento/ts-toolchain/blob/main/docs/adr/0017-share-tooling-configuration-through-a-versioned-package.md).
 
 ## Entries
 
@@ -129,7 +129,7 @@ export default { extends: ['@joaoffnascimento/ts-toolchain/commitlint'] };
 ts-toolchain test-layout [--level <folder>=<suffix>]...
 ```
 
-Fails, with path and rule, when the tree of [ADR-0018](docs/adr/0018-keep-tests-in-a-dedicated-tree.md) is broken: `outside-tree`, `unknown-folder`, `suffix-mismatch`, `support-in-level`, `test-in-support`, `missing-mirror`, `production-import` and `e2e-location`. A level only one project has is declared, for example `--level memory=.memory.test.ts`. Configuration files and `apps/*/e2e/` may import from `__tests__`.
+Fails, with path and rule, when the tree of [ADR-0018](https://github.com/joaoffnascimento/ts-toolchain/blob/main/docs/adr/0018-keep-tests-in-a-dedicated-tree.md) is broken: `outside-tree`, `unknown-folder`, `suffix-mismatch`, `support-in-level`, `test-in-support`, `missing-mirror`, `production-import` and `e2e-location`. A level only one project has is declared, for example `--level memory=.memory.test.ts`. Configuration files and `apps/*/e2e/` may import from `__tests__`.
 
 ## Technology guide
 
@@ -138,11 +138,11 @@ ts-toolchain tech-guide build   # writes docs/tech-guide/index.html
 ts-toolchain tech-guide check   # fails on invalid data, missing files, unexplained dependencies or a stale page
 ```
 
-The only file written by hand is `docs/tech-guide/guide.json`; its format is in the technology guide standard of the project ([ADR-0019](docs/adr/0019-generate-the-technology-guide-from-checked-data.md)). `name` of a technology or of an alternative is a text, or `{ "en", "pt" }` for names that need translating, such as a practice. Each technology has one source: `packages`, `version` with `versionSource`, `platform` or `practice`. The page is one file with no network requests. A complete example is in `e2e/sample-project/`; `pnpm sample:guide` builds it and photographs every view into `artifacts/tech-guide-sample/`.
+The only file written by hand is `docs/tech-guide/guide.json`; its format is in the [technology guide standard](https://github.com/joaoffnascimento/ts-toolchain/blob/main/docs/tech-guide-standard.md) ([ADR-0019](https://github.com/joaoffnascimento/ts-toolchain/blob/main/docs/adr/0019-generate-the-technology-guide-from-checked-data.md)). `name` of a technology or of an alternative is a text, or `{ "en", "pt" }` for names that need translating, such as a practice. Each technology has one source: `packages`, `version` with `versionSource`, `platform` or `practice`. The page is one file with no network requests. A complete example is in `e2e/sample-project/`; `pnpm sample:guide` builds it and photographs every view into `artifacts/tech-guide-sample/`.
 
 ## Migrate from 1.x
 
-1. Replace the tarball in `vendor/`, update its name in `package.json`, run `pnpm install`.
+1. Raise the version in `package.json` and run `pnpm install`.
 2. Move the tests. From a clone of this repository:
 
 ```bash
@@ -164,7 +164,7 @@ node scripts/migrate-test-layout.ts <project> --dry-run --map test/support=helpe
 
 ## Outside the package
 
-These files are used from this repository, not from the tarball.
+These files are used from this repository, not from the package.
 
 **GitHub Actions** work only after this repository is pushed to GitHub and tagged `v2`. Until then, keep the workflows each project already has. They have been checked for YAML syntax only and never run.
 
@@ -204,33 +204,31 @@ jobs:
     uses: joaoffnascimento/ts-toolchain/.github/workflows/release.yml@v2
 ```
 
-**`.gitignore`** has no `extends`: copy [`templates/gitignore.template`](templates/gitignore.template) and add project lines.
+**`.gitignore`** has no `extends`: copy [`templates/gitignore.template`](https://github.com/joaoffnascimento/ts-toolchain/blob/main/templates/gitignore.template) and add project lines.
 
-## Consume the tarball (today)
+## Install
 
-1. Here: `pnpm pack:tarball`.
-2. Copy `artifacts/joaoffnascimento-ts-toolchain-2.1.1.tgz` to `vendor/` in the project and commit it.
-3. In the project's root `package.json`:
-
-```json
-{ "devDependencies": { "@joaoffnascimento/ts-toolchain": "file:vendor/joaoffnascimento-ts-toolchain-2.1.1.tgz" } }
+```bash
+pnpm add -D @joaoffnascimento/ts-toolchain
 ```
 
-4. Run `pnpm install`.
-5. In every Dockerfile stage that runs `pnpm install`, add `COPY vendor ./vendor` before it.
+It needs Node.js 26. The tools themselves are optional peer dependencies: install the ones whose entry you use, in the versions `package.json` asks for.
 
-`@commitlint/config-conventional`, `@semantic-release/changelog` and `@semantic-release/git` can be removed from the project's `devDependencies`.
+`@commitlint/config-conventional`, `@semantic-release/changelog` and `@semantic-release/git` come with the package and can be removed from the project's `devDependencies`.
 
-## Consume from the registry (later)
+## Try a version before publishing it
 
-After the package is published: set the dependency to `^2.1.1`, delete `vendor/` and the `COPY vendor` lines, run `pnpm install`.
+1. Here: `pnpm pack:tarball`.
+2. Copy `artifacts/*.tgz` to `vendor/` in the project and depend on it with `file:vendor/<name>.tgz`.
+3. In every Dockerfile stage that runs `pnpm install`, add `COPY vendor ./vendor` before it.
 
 ## Release a new version and update consumers
 
 1. Change the code, bump `version` in `package.json`, add a `CHANGELOG.md` entry. **Never repack a version a project already uses**: its lockfile pins the tarball's checksum.
 2. Run the gate below.
 3. Tag the repository (`v2.x.y`) and move the `v2` tag that the workflows are referenced by.
-4. In each project: replace the file in `vendor/`, update the file name in `package.json`, run `pnpm install` and `pnpm verify`.
+4. Publish it: `pnpm publish`, which runs the gate again.
+5. In each project: raise the version, run `pnpm install` and `pnpm verify`.
 
 A Biome upgrade is a new version here, because the peer dependency is exact.
 
