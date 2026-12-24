@@ -10,6 +10,7 @@ import { type IWorkspace, readWorkspace } from './workspace.ts';
 
 export const DATA_FILE = 'docs/tech-guide/guide.json';
 export const PAGE_FILE = 'docs/tech-guide/index.html';
+const STANDARD_URL = 'https://github.com/joaoffnascimento/ts-toolchain/blob/main/docs/tech-guide-standard.md';
 
 export type IGuideResult = { readonly html: string } | { readonly problems: ReadonlyArray<string> };
 
@@ -22,7 +23,7 @@ function readJson(path: string): unknown {
 function parseGuide(root: string): IParsed {
   const path = join(root, DATA_FILE);
   if (!existsSync(path)) {
-    return { problems: [`${DATA_FILE} does not exist; write it as described in docs/tech-guide-standard.md`] };
+    return { problems: [`${DATA_FILE} does not exist; write it as described in ${STANDARD_URL}`] };
   }
   try {
     const parsed = guideSchema.safeParse(readJson(path));
