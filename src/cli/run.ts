@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { loadAssets } from '../tech-guide/assets.ts';
 import { buildGuide, checkGuide, PAGE_FILE } from '../tech-guide/index.ts';
@@ -10,7 +11,13 @@ export interface IOutcome {
 
 const USAGE = `Usage:
   ts-toolchain test-layout [--level <folder>=<suffix>]...
-  ts-toolchain tech-guide build|check`;
+  ts-toolchain tech-guide build|check
+  ts-toolchain --help | --version`;
+
+// The manifest sits at the package root, two folders above this file in src/ and in dist/ alike.
+function readOwnVersion(): string {
+  return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+}
 
 function toOutcome(problems: ReadonlyArray<string>, success: string): IOutcome {
   if (problems.length === 0) {
@@ -38,6 +45,12 @@ function runTechGuide(root: string, action: string | undefined): IOutcome {
 
 export function runCommand(root: string, argv: ReadonlyArray<string>): IOutcome {
   const [command, ...args] = argv;
+  if (argv.includes('--help') || argv.includes('-h')) {
+    return { exitCode: 0, lines: [USAGE] };
+  }
+  if (command === '--version' || command === '-v') {
+    return { exitCode: 0, lines: [readOwnVersion()] };
+  }
   if (command === 'test-layout') {
     return runTestLayout(root, args);
   }
