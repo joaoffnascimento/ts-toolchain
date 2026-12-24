@@ -1,6 +1,6 @@
 {
   "name": "@joaoffnascimento/ts-toolchain",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Shared tooling configuration, test layout check and technology guide generator.",
   "keywords": [
     "biome",
