@@ -2,6 +2,27 @@
   "name": "@joaoffnascimento/ts-toolchain",
   "version": "2.1.1",
   "description": "Shared tooling configuration, test layout check and technology guide generator.",
+  "keywords": [
+    "biome",
+    "typescript",
+    "tsconfig",
+    "vitest",
+    "stryker",
+    "playwright",
+    "commitlint",
+    "semantic-release",
+    "shared-config",
+    "toolchain"
+  ],
+  "homepage": "https://github.com/joaoffnascimento/ts-toolchain#readme",
+  "bugs": {
+    "url": "https://github.com/joaoffnascimento/ts-toolchain/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joaoffnascimento/ts-toolchain.git"
+  },
+  "author": "João Felipe F. Nascimento (https://github.com/joaoffnascimento)",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.15.0",
@@ -12,6 +33,7 @@
     "biome",
     "tsconfig",
     "dist",
+    "docs/tech-guide-standard.md",
     "CHANGELOG.md",
     "README.pt-BR.md"
   ],
@@ -49,14 +71,14 @@
   "scripts": {
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.page.json --noEmit",
+    "typecheck": "pnpm build && tsc -p tsconfig.json",
     "test:unit": "vitest run",
     "verify": "pnpm lint && pnpm typecheck && pnpm test:layout && pnpm test:unit",
     "build": "node scripts/clean-dist.ts && tsc -p tsconfig.build.json && tsc -p tsconfig.page.json && node scripts/copy-page-style.ts",
     "pack:tarball": "pnpm build && pnpm pack --pack-destination artifacts",
     "test:consumer": "node scripts/test-consumer.ts",
     "sample:guide": "pnpm build && node scripts/tech-guide-sample.ts",
-    "prepublishOnly": "pnpm verify && pnpm build",
+    "prepublishOnly": "pnpm verify",
     "test:layout": "node src/cli/main.ts test-layout"
   },
   "dependencies": {
